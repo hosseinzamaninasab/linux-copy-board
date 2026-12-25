@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.1
+- Replace serif English typography with bundled Inter, preserving Vazirmatn for Persian.
+
 ## 2.1.0
 - Six persistent color themes, live preview in General settings.
 - Close-to-tray control alongside minimize and maximize.

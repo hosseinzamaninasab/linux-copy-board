@@ -43,13 +43,13 @@ def apply_style(widget, source: str) -> None:
 
 def configure_font(app) -> None:
     font = QFont()
-    # Times New Roman is proprietary and not shipped. Liberation Serif is an
-    # open, metrically compatible substitute; Vazirmatn remains a script fallback.
+    # Inter is a modern, screen-oriented sans serif bundled under its open
+    # license. Vazirmatn supplies Persian/Arabic glyphs; other scripts use Qt's
+    # standard fallbacks.
     families = QFontDatabase.families()
-    latin = next((name for name in ("Times New Roman", "Liberation Serif", "DejaVu Serif") if name in families), "Serif")
-    font.setFamilies([latin, "Vazirmatn",
-                      "Noto Sans Arabic", "Noto Color Emoji", "Serif"])
-    font.setPointSizeF(11)
+    latin = next((name for name in ("Inter", "Noto Sans", "DejaVu Sans") if name in families), "Sans Serif")
+    font.setFamilies([latin, "Vazirmatn", "Noto Sans Arabic", "Noto Color Emoji", "Sans Serif"])
+    font.setPointSizeF(10.5)
     app.setFont(font)
 
 def refresh_theme() -> None:

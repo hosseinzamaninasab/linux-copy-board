@@ -19,11 +19,13 @@ from clipbar.clipboard import Clipboard
 from clipbar.vault import Vault
 from clipbar.hotkey import HotKey
 app=QApplication([]);main_thread.install()
-for f in (Path(__file__).resolve().parents[1]/'resources/fonts').glob('*.ttf'): assert QFontDatabase.addApplicationFont(str(f))>=0
+for f in (Path(__file__).resolve().parents[1]/'resources/fonts').iterdir():
+ if f.suffix.lower() in ('.ttf','.otf'): assert QFontDatabase.addApplicationFont(str(f))>=0
 from clipbar.appearance import THEMES, configure_font, refresh_theme, render_style
 from clipbar import __version__, __author__, __repository__
 configure_font(app);refresh_theme()
-assert app.font().families()[0] in ('Times New Roman','Liberation Serif','DejaVu Serif','Serif')
+assert app.font().families()[0] == 'Inter'
+assert 'Vazirmatn' in app.font().families()
 settings=Settings.shared();assert settings.max_items==0 and settings.keep_days==0 and settings.shortcut=='Super+V';assert not settings.drafts_enabled
 assert HotKey._to_pynput_format('Super+V')=='<cmd>+v';assert HotKey._to_keybinder_format('Super+V')=='<Super>v'
 # Large text and count retention, including very old clips. No live clipboard or user history read.
@@ -68,7 +70,7 @@ editor.find_input.setText('Second');editor.replace_input.setText('Third');editor
 cursor=editor.text_editor.textCursor();cursor.setPosition(0);cursor.setPosition(5,cursor.MoveMode.KeepAnchor);editor.text_editor.setTextCursor(cursor);assert editor.btn_copy.text()=='Copy selection';editor._do_copy();assert app.clipboard().text()=='First';editor.grab().save(str(root/'editor.png'))
 # Verify all six real palettes, live updates, persisted preferences, and close-to-tray.
 from clipbar.qt import QLabel
-assert __version__ == '2.1.0' and __author__ == 'Hossein (@hosseinzamaninasab)'
+assert __version__ == '2.1.1' and __author__ == 'Hossein (@hosseinzamaninasab)'
 assert __repository__.endswith('/hosseinzamaninasab/linux-copy-board')
 def luminance(color):
     c = [int(color[i:i+2],16)/255 for i in (1,3,5)]

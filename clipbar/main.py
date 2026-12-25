@@ -123,9 +123,11 @@ def main() -> int:
     app.setApplicationName("Linux Copy Board")
     app.setApplicationDisplayName("Linux Copy Board")
     app.setQuitOnLastWindowClosed(False)
-    # Load bundled Persian font; configure serif Latin and script fallbacks.
+    # Load bundled Latin and Persian fonts; configure script fallbacks.
     from clipbar.qt import QFontDatabase
-    for path in (Path(__file__).resolve().parent.parent / "resources" / "fonts").glob("*.ttf"):
+    for path in sorted((Path(__file__).resolve().parent.parent / "resources" / "fonts").iterdir()):
+        if path.suffix.lower() not in (".ttf", ".otf"):
+            continue
         QFontDatabase.addApplicationFont(str(path))
     from clipbar.appearance import configure_font, refresh_theme
     configure_font(app)
