@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.lcb
+*.db
+*.sqlite*
+.env
+*.key
+*.pem
+*.log
+history.json
+saved.json
+drafts.json
+settings.json
+vault.json
+build/
+dist/
