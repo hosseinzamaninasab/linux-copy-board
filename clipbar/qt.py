@@ -9,7 +9,7 @@ try:
         QEvent, pyqtSignal as Signal, pyqtSlot as Slot
     )
     from PyQt6.QtGui import (
-        QAction, QColor, QFont, QFontDatabase, QIcon, QImage, QKeySequence,
+        QAction, QColor, QPalette, QFont, QFontDatabase, QIcon, QImage, QKeySequence,
         QPainter, QPainterPath, QPen, QBrush, QPixmap, QLinearGradient,
         QRadialGradient, QCursor, QClipboard
     )
@@ -29,7 +29,7 @@ except ImportError:
             QEvent, Signal, Slot
         )
         from PySide6.QtGui import (
-            QAction, QColor, QFont, QFontDatabase, QIcon, QImage, QKeySequence,
+            QAction, QColor, QPalette, QFont, QFontDatabase, QIcon, QImage, QKeySequence,
             QPainter, QPainterPath, QPen, QBrush, QPixmap, QLinearGradient,
             QRadialGradient, QCursor, QClipboard
         )

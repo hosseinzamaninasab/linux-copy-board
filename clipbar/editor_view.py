@@ -1,6 +1,7 @@
 """Editor and Inspector window matching EditorView.swift."""
 
 from __future__ import annotations
+from clipbar.appearance import apply_style
 import os
 import subprocess
 import time
@@ -57,7 +58,7 @@ class EditorView(QMainWindow):
 
         self.setWindowTitle(f"Linux Copy Board — {self._get_title()}")
         self.resize(900, 600)
-        self.setStyleSheet(CLIPBAR_QSS + switch_qss())
+        apply_style(self, CLIPBAR_QSS + switch_qss())
 
         self._init_ui()
 
@@ -105,14 +106,14 @@ class EditorView(QMainWindow):
         # 1. Top Toolbar
         toolbar = QFrame()
         toolbar.setObjectName("EditorToolbar")
-        toolbar.setStyleSheet("QFrame#EditorToolbar { background: #1b2a23; border-bottom: 1px solid #345244; }")
+        apply_style(toolbar, "QFrame#EditorToolbar { background: #1b2a23; border-bottom: 1px solid #345244; }")
         tb_layout = QHBoxLayout(toolbar)
         tb_layout.setContentsMargins(12, 6, 12, 6)
         tb_layout.setSpacing(8)
 
         # Title
         lbl_type = QLabel(self._get_title())
-        lbl_type.setStyleSheet("font-size: 15px; font-weight: 600; color: #f4f7ef;")
+        apply_style(lbl_type, "font-size: 15px; font-weight: 600; color: #f4f7ef;")
         tb_layout.addWidget(lbl_type)
         tb_layout.addStretch()
 
@@ -121,7 +122,7 @@ class EditorView(QMainWindow):
             btn_transform = QPushButton("Text tools")
             btn_transform.setProperty("class", "GlassIconButton")
             btn_transform.setIcon(get_icon("wand", "#d3e2d6"))
-            btn_transform.setStyleSheet(
+            apply_style(btn_transform,
                 "background: #2c493a; border: 1px solid #49735b;"
                 "border-radius: 8px; padding: 5px 10px; color: #f4f7ef; font-size: 12px;"
             )
@@ -171,13 +172,13 @@ class EditorView(QMainWindow):
         btn_delete = QPushButton("Delete")
         btn_delete.setProperty("class", "GlassIconButton")
         btn_delete.setIcon(get_icon("trash", "#fa5252"))
-        btn_delete.setStyleSheet("color: #f89191;")
+        apply_style(btn_delete, "color: #f89191;")
         btn_delete.clicked.connect(lambda: (self.store.remove(self.item), self.close()))
         tb_layout.addWidget(btn_delete)
 
         # Paste button
         btn_paste = QPushButton("Paste ↵")
-        btn_paste.setStyleSheet(
+        apply_style(btn_paste,
             "background: #407c52; color: #f4f7ef; border: none;"
             "border-radius: 8px; padding: 6px 14px; font-weight: 600;"
         )
@@ -188,7 +189,7 @@ class EditorView(QMainWindow):
 
         # 2. Main Content Splitter (Left: Editor, Right: Inspector)
         splitter = QSplitter(Qt.Orientation.Horizontal)
-        splitter.setStyleSheet("QSplitter::handle { background: #2c493a; width: 1px; }")
+        apply_style(splitter, "QSplitter::handle { background: #2c493a; width: 1px; }")
 
         # Left: Content
         left_widget = self._create_content_widget()
@@ -204,17 +205,17 @@ class EditorView(QMainWindow):
         # 3. Bottom Bar
         bottom_bar = QFrame()
         bottom_bar.setObjectName("EditorBottomBar")
-        bottom_bar.setStyleSheet("QFrame#EditorBottomBar { background: #1b2a23; border-top: 1px solid #345244; }")
+        apply_style(bottom_bar, "QFrame#EditorBottomBar { background: #1b2a23; border-top: 1px solid #345244; }")
         bb_layout = QHBoxLayout(bottom_bar)
         bb_layout.setContentsMargins(16, 8, 16, 8)
 
         self.lbl_dirty = QLabel("Edit the clip and save, or copy a selection.")
-        self.lbl_dirty.setStyleSheet("color: #adbaaf; font-size: 12px;")
+        apply_style(self.lbl_dirty, "color: #adbaaf; font-size: 12px;")
         bb_layout.addWidget(self.lbl_dirty)
         bb_layout.addStretch()
 
         self.btn_cancel = QPushButton("Cancel")
-        self.btn_cancel.setStyleSheet(
+        apply_style(self.btn_cancel,
             "background: #2c493a; color: #f4f7ef; border: 1px solid #4b725b;"
             "border-radius: 8px; padding: 6px 14px;"
         )
@@ -223,7 +224,7 @@ class EditorView(QMainWindow):
 
         self.btn_save = QPushButton("Save")
         self.btn_save.setToolTip("Save and close (Ctrl+S)")
-        self.btn_save.setStyleSheet(
+        apply_style(self.btn_save,
             "background: #407c52; color: #f4f7ef; border: none;"
             "border-radius: 8px; padding: 6px 18px; font-weight: 600;"
         )
@@ -231,7 +232,7 @@ class EditorView(QMainWindow):
         bb_layout.addWidget(self.btn_save)
 
         self.btn_done = QPushButton("Done")
-        self.btn_done.setStyleSheet(
+        apply_style(self.btn_done,
             "background: #407c52; color: #f4f7ef; border: none;"
             "border-radius: 8px; padding: 6px 18px; font-weight: 600;"
         )
@@ -249,7 +250,7 @@ class EditorView(QMainWindow):
         if self.item.kind in ("text", "link", "color"):
             self.text_editor = QTextEdit()
             self.text_editor.setPlainText(self._draft_text)
-            self.text_editor.setStyleSheet(
+            apply_style(self.text_editor,
                 "background: #101c15; border: none; padding: 16px; color: #f4f7ef;"
                 "font-size: 14px; line-height: 1.5; selection-background-color: #34684e;"
             )
@@ -269,7 +270,7 @@ class EditorView(QMainWindow):
             btn_replace = QPushButton("Replace all"); btn_replace.clicked.connect(self._replace_all)
             findrow.setContentsMargins(10,6,10,6)
             findrow.setSpacing(6)
-            for field in (self.find_input,self.replace_input):field.setStyleSheet("background:#25382e;color:#f4f7ef;border:1px solid #49735b;border-radius:7px;padding:5px 8px;")
+            for field in (self.find_input,self.replace_input):apply_style(field, "background:#25382e;color:#f4f7ef;border:1px solid #49735b;border-radius:7px;padding:5px 8px;")
             for button in (btn_find,btn_replace):button.setProperty("class","StandardButton")
             for w in (self.find_input, self.replace_input, btn_find, btn_replace): findrow.addWidget(w)
             layout.addLayout(findrow)
@@ -278,7 +279,7 @@ class EditorView(QMainWindow):
         elif self.item.kind == "image" and self.item.image:
             scroll = QScrollArea()
             scroll.setWidgetResizable(True)
-            scroll.setStyleSheet("background: #101914; border: none;")
+            apply_style(scroll, "background: #101914; border: none;")
 
             img_container = QWidget()
             img_layout = QVBoxLayout(img_container)
@@ -306,7 +307,7 @@ class EditorView(QMainWindow):
 
             for fp in self.item.files:
                 row = QFrame()
-                row.setStyleSheet("background: #21332a; border-radius: 8px; padding: 8px;")
+                apply_style(row, "background: #21332a; border-radius: 8px; padding: 8px;")
                 r_box = QHBoxLayout(row)
                 icon_lbl = QLabel()
                 icon = Icons.file_icon(fp)
@@ -317,15 +318,15 @@ class EditorView(QMainWindow):
                 info_box = QVBoxLayout()
                 p = Path(fp)
                 name_lbl = QLabel(p.name)
-                name_lbl.setStyleSheet("font-size: 13px; font-weight: 600; color: #f4f7ef;")
+                apply_style(name_lbl, "font-size: 13px; font-weight: 600; color: #f4f7ef;")
                 path_lbl = QLabel(fp)
-                path_lbl.setStyleSheet("font-size: 11px; color: #adbaaf;")
+                apply_style(path_lbl, "font-size: 11px; color: #adbaaf;")
                 info_box.addWidget(name_lbl)
                 info_box.addWidget(path_lbl)
                 r_box.addLayout(info_box, 1)
 
                 btn_open = QPushButton("Show in File Manager")
-                btn_open.setStyleSheet("background: #2c493a; border-radius: 6px; padding: 4px 8px; color: #f4f7ef; font-size: 11px;")
+                apply_style(btn_open, "background: #2c493a; border-radius: 6px; padding: 4px 8px; color: #f4f7ef; font-size: 11px;")
                 btn_open.clicked.connect(lambda checked, pth=fp: subprocess.Popen(["xdg-open", str(Path(pth).parent)]))
                 r_box.addWidget(btn_open)
 
@@ -341,7 +342,7 @@ class EditorView(QMainWindow):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setObjectName("Inspector")
-        scroll.setStyleSheet("QScrollArea#Inspector, QScrollArea#Inspector > QWidget > QWidget { background: #17251e; border: none; }")
+        apply_style(scroll, "QScrollArea#Inspector, QScrollArea#Inspector > QWidget > QWidget { background: #17251e; border: none; }")
 
         container = QWidget()
         layout = QVBoxLayout(container)
@@ -356,7 +357,7 @@ class EditorView(QMainWindow):
 
             self.saved_title_input = QLineEdit(self._saved_title)
             self.saved_title_input.setPlaceholderText("Title, e.g. Bank name")
-            self.saved_title_input.setStyleSheet(
+            apply_style(self.saved_title_input,
                 "background: #25382e; border: 1px solid #385744;"
                 "border-radius: 6px; padding: 6px; color: #f4f7ef; font-size: 12px;"
             )
@@ -366,7 +367,7 @@ class EditorView(QMainWindow):
             if self.is_text:
                 self.check_locked = QCheckBox("Lock with password")
                 self.check_locked.setChecked(self._locked)
-                self.check_locked.setStyleSheet("color: #e0e9df; font-size: 11px;")
+                apply_style(self.check_locked, "color: #e0e9df; font-size: 11px;")
                 self.check_locked.toggled.connect(self._on_locked_toggled)
                 s_layout.addWidget(self.check_locked)
 
@@ -413,21 +414,21 @@ class EditorView(QMainWindow):
             if self.item.text:
                 lbl_ocr = QLabel(self.item.text[:200])
                 lbl_ocr.setWordWrap(True)
-                lbl_ocr.setStyleSheet("font-size: 11px; color: #d0ddd1;")
+                apply_style(lbl_ocr, "font-size: 11px; color: #d0ddd1;")
                 o_layout.addWidget(lbl_ocr)
 
                 btn_copy_ocr = QPushButton("Copy text")
-                btn_copy_ocr.setStyleSheet("background: #2c493a; border-radius: 6px; padding: 4px; color: #f4f7ef;")
+                apply_style(btn_copy_ocr, "background: #2c493a; border-radius: 6px; padding: 4px; color: #f4f7ef;")
                 btn_copy_ocr.clicked.connect(lambda: Clipboard.write(self.item.text))
                 o_layout.addWidget(btn_copy_ocr)
             else:
                 btn_do_ocr = QPushButton("Recognize text (OCR)")
-                btn_do_ocr.setStyleSheet("background: #2c493a; border-radius: 6px; padding: 4px; color: #f4f7ef;")
+                apply_style(btn_do_ocr, "background: #2c493a; border-radius: 6px; padding: 4px; color: #f4f7ef;")
                 btn_do_ocr.clicked.connect(self._run_ocr)
                 o_layout.addWidget(btn_do_ocr)
 
             btn_save_img = QPushButton("Save image")
-            btn_save_img.setStyleSheet("background: #2c493a; border-radius: 6px; padding: 4px; color: #f4f7ef;")
+            apply_style(btn_save_img, "background: #2c493a; border-radius: 6px; padding: 4px; color: #f4f7ef;")
             btn_save_img.clicked.connect(self._save_image_as)
             o_layout.addWidget(btn_save_img)
 
@@ -441,7 +442,7 @@ class EditorView(QMainWindow):
         frame = QFrame()
         frame.setObjectName("InspectorSection")
         frame.setProperty("sectionTitle", title.title())
-        frame.setStyleSheet(
+        apply_style(frame,
             "QFrame#InspectorSection { background: #1f252d;"
             "border: 1px solid #25382e; border-radius: 10px; }"
         )
@@ -450,7 +451,7 @@ class EditorView(QMainWindow):
     def _add_section(self, layout, frame: QFrame) -> None:
         """A section title above its rounded box, like the Mac inspector."""
         title = QLabel(frame.property("sectionTitle"))
-        title.setStyleSheet("color: #b4c3b9; font-size: 11px; font-weight: 600; padding-left: 2px;")
+        apply_style(title, "color: #b4c3b9; font-size: 11px; font-weight: 600; padding-left: 2px;")
         group = QVBoxLayout()
         group.setSpacing(6)
         group.addWidget(title)
@@ -460,9 +461,9 @@ class EditorView(QMainWindow):
     def _create_info_row(self, label: str, val: str) -> QHBoxLayout:
         row = QHBoxLayout()
         lbl = QLabel(label)
-        lbl.setStyleSheet("color: #adbaaf; font-size: 12px;")
+        apply_style(lbl, "color: #adbaaf; font-size: 12px;")
         val_lbl = QLabel(val)
-        val_lbl.setStyleSheet("color: #f4f7ef; font-size: 12px; font-weight: 500;")
+        apply_style(val_lbl, "color: #f4f7ef; font-size: 12px; font-weight: 500;")
         val_lbl.setAlignment(Qt.AlignmentFlag.AlignRight)
         row.addWidget(lbl)
         row.addStretch()
@@ -494,10 +495,10 @@ class EditorView(QMainWindow):
         dirty = self.dirty
         if dirty:
             self.lbl_dirty.setText("● Unsaved changes")
-            self.lbl_dirty.setStyleSheet("color: #e5bf74; font-size: 12px; font-weight: 600;")
+            apply_style(self.lbl_dirty, "color: #e5bf74; font-size: 12px; font-weight: 600;")
         else:
             self.lbl_dirty.setText("Edit the clip and save, or copy a selection." if self.is_text else "")
-            self.lbl_dirty.setStyleSheet("color: #8ba395; font-size: 12px;")
+            apply_style(self.lbl_dirty, "color: #8ba395; font-size: 12px;")
         self.btn_cancel.setVisible(dirty)
         self.btn_save.setVisible(dirty)
         self.btn_done.setVisible(not dirty)

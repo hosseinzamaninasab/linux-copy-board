@@ -1,6 +1,7 @@
 """ClipView: Main floating panel matching ClipView.swift."""
 
 from __future__ import annotations
+from clipbar.appearance import apply_style
 import os
 import subprocess
 import time
@@ -193,9 +194,9 @@ class ClipRowWidget(QFrame):
 
         if item.title:
             self.lbl_title = ElidedLabel(item.title)
-            self.lbl_title.setStyleSheet("font-size: 13px; font-weight: 600; color: #f4f7ef;")
+            apply_style(self.lbl_title, "font-size: 13px; font-weight: 600; color: #f4f7ef;")
             self.lbl_preview = ElidedLabel(item.preview)
-            self.lbl_preview.setStyleSheet(
+            apply_style(self.lbl_preview,
                 "font-size: 11px; color: #b4c3b9;"
                 + ("font-family: monospace;" if item.is_locked else "")
             )
@@ -203,7 +204,7 @@ class ClipRowWidget(QFrame):
             text_layout.addWidget(self.lbl_preview)
         else:
             self.lbl_preview = ElidedLabel(item.preview)
-            self.lbl_preview.setStyleSheet("font-size: 13px; color: #f4f7ef;")
+            apply_style(self.lbl_preview, "font-size: 13px; color: #f4f7ef;")
 
             meta_parts = []
             if item.source:
@@ -213,7 +214,7 @@ class ClipRowWidget(QFrame):
                 meta_parts.append(f"{item.uses}×")
 
             self.lbl_meta = ElidedLabel(" · ".join(meta_parts))
-            self.lbl_meta.setStyleSheet("font-size: 11px; color: #b4c3b9;")
+            apply_style(self.lbl_meta, "font-size: 11px; color: #b4c3b9;")
             text_layout.addWidget(self.lbl_preview)
             text_layout.addWidget(self.lbl_meta)
 
@@ -379,19 +380,19 @@ class SavedItemDialog(QDialog):
         self.on_add = on_add
         self.setWindowTitle("New Saved Item")
         self.setFixedSize(300, 240)
-        self.setStyleSheet(CLIPBAR_QSS)
+        apply_style(self, CLIPBAR_QSS)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(10)
 
         lbl = QLabel("New Saved Item")
-        lbl.setStyleSheet("font-size: 13px; font-weight: 600; color: #f4f7ef;")
+        apply_style(lbl, "font-size: 13px; font-weight: 600; color: #f4f7ef;")
         layout.addWidget(lbl)
 
         self.title_input = QLineEdit()
         self.title_input.setPlaceholderText("Title, e.g. reusable phrase")
-        self.title_input.setStyleSheet(
+        apply_style(self.title_input,
             "background: #2c493a; border: 1px solid #49735b;"
             "border-radius: 8px; padding: 6px; color: #f4f7ef;"
         )
@@ -399,7 +400,7 @@ class SavedItemDialog(QDialog):
 
         self.val_input = QLineEdit()
         self.val_input.setPlaceholderText("Text to paste")
-        self.val_input.setStyleSheet(
+        apply_style(self.val_input,
             "background: #2c493a; border: 1px solid #49735b;"
             "border-radius: 8px; padding: 6px; color: #f4f7ef;"
         )
@@ -407,7 +408,7 @@ class SavedItemDialog(QDialog):
 
         from clipbar.qt import QCheckBox
         self.lock_check = QCheckBox("Lock with password")
-        self.lock_check.setStyleSheet("color: #e0e9df; font-size: 12px;")
+        apply_style(self.lock_check, "color: #e0e9df; font-size: 12px;")
         layout.addWidget(self.lock_check)
 
         btn_box = QHBoxLayout()
@@ -419,7 +420,7 @@ class SavedItemDialog(QDialog):
 
         add_btn = QPushButton("Add")
         add_btn.setDefault(True)
-        add_btn.setStyleSheet(
+        apply_style(add_btn,
             "background: #494e54; color: #f4f7ef; border: 1px solid #76b68d;"
             "border-radius: 10px; padding: 5px 14px; font-weight: 600;"
         )
@@ -444,19 +445,19 @@ class RenameDialog(QDialog):
         self.on_save = on_save
         self.setWindowTitle("Title")
         self.setFixedSize(260, 140)
-        self.setStyleSheet(CLIPBAR_QSS)
+        apply_style(self, CLIPBAR_QSS)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(10)
 
         lbl = QLabel("Title")
-        lbl.setStyleSheet("font-size: 13px; font-weight: 600; color: #f4f7ef;")
+        apply_style(lbl, "font-size: 13px; font-weight: 600; color: #f4f7ef;")
         layout.addWidget(lbl)
 
         self.title_input = QLineEdit(current_title)
         self.title_input.setPlaceholderText("e.g. email reply")
-        self.title_input.setStyleSheet(
+        apply_style(self.title_input,
             "background: #2c493a; border: 1px solid #49735b;"
             "border-radius: 8px; padding: 6px; color: #f4f7ef;"
         )
@@ -467,7 +468,7 @@ class RenameDialog(QDialog):
 
         save_btn = QPushButton("Save")
         save_btn.setDefault(True)
-        save_btn.setStyleSheet(
+        apply_style(save_btn,
             "background: #494e54; color: #f4f7ef; border: 1px solid #76b68d;"
             "border-radius: 10px; padding: 5px 14px; font-weight: 600;"
         )
@@ -483,14 +484,14 @@ class ShortcutsDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Keyboard shortcuts")
         self.setFixedSize(340, 430)
-        self.setStyleSheet(CLIPBAR_QSS)
+        apply_style(self, CLIPBAR_QSS)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(18, 18, 18, 18)
         layout.setSpacing(10)
 
         title = QLabel("Keyboard shortcuts")
-        title.setStyleSheet("font-size: 14px; font-weight: 600; color: #f4f7ef;")
+        apply_style(title, "font-size: 14px; font-weight: 600; color: #f4f7ef;")
         layout.addWidget(title)
 
         shortcuts = [
@@ -523,7 +524,7 @@ class ShortcutsDialog(QDialog):
             grid.addWidget(key_lbl, i, 0, Qt.AlignmentFlag.AlignRight)
 
             desc_lbl = QLabel(desc)
-            desc_lbl.setStyleSheet("font-size: 12px; color: #e0e9df;")
+            apply_style(desc_lbl, "font-size: 12px; color: #e0e9df;")
             grid.addWidget(desc_lbl, i, 1)
 
         layout.addLayout(grid)
@@ -534,7 +535,7 @@ class ClipView(QWidget):
     """Main floating panel window matching ClipView.swift (opaque Linux theme)."""
 
     MARGIN = 14
-    PANEL_WIDTH = 446
+    PANEL_WIDTH = 480
     PANEL_HEIGHT = 580
 
     def __init__(
@@ -567,7 +568,8 @@ class ClipView(QWidget):
         # rely on rgba translucency, only on this margin staying transparent.
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.resize(self.PANEL_WIDTH + self.MARGIN * 2, self.PANEL_HEIGHT + self.MARGIN * 2)
-        self.setMinimumSize(420, 400)
+        self.setMinimumSize(450, 400)
+        self.setWindowTitle("Linux Copy Board")
         self._render_limit = 50
         self._last_view_key = None
 
@@ -580,7 +582,7 @@ class ClipView(QWidget):
 
         self.container = QFrame()
         self.container.setObjectName("PanelContainer")
-        self.container.setStyleSheet(CLIPBAR_QSS)
+        apply_style(self.container, CLIPBAR_QSS)
 
         panel_layout = QVBoxLayout(self.container)
         panel_layout.setContentsMargins(12, 12, 12, 12)
@@ -620,6 +622,11 @@ class ClipView(QWidget):
         self.btn_maximize.setToolTip("Maximize / restore")
         self.btn_maximize.clicked.connect(self._toggle_maximize)
         brand_layout.addWidget(self.btn_maximize)
+        self.btn_close = QPushButton("×")
+        self.btn_close.setObjectName("CloseControl")
+        self.btn_close.setToolTip("Close board (capture continues in the background)")
+        self.btn_close.clicked.connect(self.on_close_callback)
+        brand_layout.addWidget(self.btn_close)
         panel_layout.addWidget(brand)
 
         # 1. Header
@@ -746,11 +753,11 @@ class ClipView(QWidget):
         self.scroll_area.setFrameShape(QFrame.Shape.NoFrame)
         self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
-        self.scroll_area.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }")
+        apply_style(self.scroll_area, "QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }")
         if self.scroll_area.viewport():
             self.scroll_area.viewport().setStyleSheet("background: transparent;")
         self.list_container = QWidget()
-        self.list_container.setStyleSheet("background: transparent;")
+        apply_style(self.list_container, "background: transparent;")
         self.list_layout = QVBoxLayout(self.list_container)
         self.list_layout.setContentsMargins(0, 0, 0, 0)
         self.list_layout.setSpacing(2)
@@ -760,13 +767,13 @@ class ClipView(QWidget):
 
         # 5. Access Banner (if paste permission / utility is missing)
         self.banner_frame = QFrame()
-        self.banner_frame.setStyleSheet(
+        apply_style(self.banner_frame,
             "background: #332b20; border-radius: 10px; padding: 6px 10px;"
         )
         banner_layout = QHBoxLayout(self.banner_frame)
         banner_layout.setContentsMargins(6, 6, 6, 6)
         banner_lbl = QLabel("Install xdotool or wtype for direct paste. Until then items are copied.")
-        banner_lbl.setStyleSheet("color: #e5bf74; font-size: 11px;")
+        apply_style(banner_lbl, "color: #e5bf74; font-size: 11px;")
         banner_lbl.setWordWrap(True)
         banner_layout.addWidget(banner_lbl)
         panel_layout.addWidget(self.banner_frame)
@@ -967,7 +974,7 @@ class ClipView(QWidget):
         # Footer
         if self.store.toast:
             self.footer_status.setText(f"✓  {self.store.toast}")
-            self.footer_status.setStyleSheet("color: #9cdfad; font-size: 11px; font-weight: 600;")
+            apply_style(self.footer_status, "color: #9cdfad; font-size: 11px; font-weight: 600;")
         else:
             total = len(self.store.saved) if showing_saved else (len(self.store.drafts) if self.store.mode == "drafts" else len(self.store.items))
             shown = len(self.store.visible)
@@ -977,7 +984,7 @@ class ClipView(QWidget):
                 self.footer_status.setText(f"{total} drafts")
             else:
                 self.footer_status.setText(f"{total} items")
-            self.footer_status.setStyleSheet("color: #9daf9f; font-size: 11px; font-weight: 500;")
+            apply_style(self.footer_status, "color: #9daf9f; font-size: 11px; font-weight: 500;")
 
         self.paste_label.setText("Paste" if settings.auto_paste else "Copy")
 
@@ -986,7 +993,9 @@ class ClipView(QWidget):
         while self.list_layout.count() > 1:
             child = self.list_layout.takeAt(0)
             if child.widget():
+                child.widget().hide()
                 child.widget().deleteLater()
+        self.list_container.setMinimumHeight(0)
 
     def _render_rows(self):
         self.clear_rendered_rows()
@@ -995,7 +1004,7 @@ class ClipView(QWidget):
         if not items:
             empty_lbl = QLabel()
             empty_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            empty_lbl.setStyleSheet("color: #9daf9f; font-size: 13px; padding-top: 60px;")
+            apply_style(empty_lbl, "color: #9daf9f; font-size: 13px; padding-top: 60px;")
             if self.store.query:
                 empty_lbl.setText(f"No matches for “{self.store.query}”")
             elif self.store.mode == "saved":
@@ -1005,6 +1014,7 @@ class ClipView(QWidget):
             else:
                 empty_lbl.setText("Nothing here yet.\nCopy some text or an image.")
             self.list_layout.insertWidget(0, empty_lbl)
+            self._fit_list_height()
             return
 
         has_pinned_section = (self.store.mode == "history" and self.store.filter == Filter.ALL and items[0].pinned)
@@ -1047,6 +1057,15 @@ class ClipView(QWidget):
             more_btn.setProperty("class", "FilterChip")
             more_btn.clicked.connect(self._load_more)
             self.list_layout.insertWidget(self.list_layout.count() - 1, more_btn)
+
+        self._fit_list_height()
+
+    def _fit_list_height(self):
+        # Keep fixed-height history rows from being temporarily compressed when
+        # switching themes or restoring a minimized scroll area.
+        self.list_layout.invalidate()
+        self.list_container.setMinimumHeight(self.list_layout.minimumSize().height())
+        self.list_layout.activate()
 
     def _load_more(self):
         old = self.scroll_area.verticalScrollBar().value()

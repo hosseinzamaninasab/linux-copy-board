@@ -63,6 +63,7 @@ class Settings:
         "draftCount": 10,
         "shortcut": "Super+V",
         "minimizeOnFocusLoss": True,
+        "theme": "emerald",
     }
 
     @classmethod
@@ -116,6 +117,20 @@ class Settings:
                     pass
 
     # --- Properties ---
+
+    @property
+    def theme(self) -> str:
+        value = self._data.get("theme", "emerald")
+        return value if value in ("emerald", "terracotta", "neon", "orange", "ocean", "plum") else "emerald"
+
+    @theme.setter
+    def theme(self, value: str) -> None:
+        if value not in ("emerald", "terracotta", "neon", "orange", "ocean", "plum"):
+            return
+        if self.theme != value:
+            self._data["theme"] = value
+            self.save()
+            self._notify("theme", value)
 
     @property
     def keep_days(self) -> int:

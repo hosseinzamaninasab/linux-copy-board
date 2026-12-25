@@ -20,7 +20,10 @@ from clipbar.vault import Vault
 from clipbar.hotkey import HotKey
 app=QApplication([]);main_thread.install()
 for f in (Path(__file__).resolve().parents[1]/'resources/fonts').glob('*.ttf'): assert QFontDatabase.addApplicationFont(str(f))>=0
-app.setFont(QFont('Vazirmatn',10))
+from clipbar.appearance import THEMES, configure_font, refresh_theme, render_style
+from clipbar import __version__, __author__, __repository__
+configure_font(app);refresh_theme()
+assert app.font().families()[0] in ('Times New Roman','Liberation Serif','DejaVu Serif','Serif')
 settings=Settings.shared();assert settings.max_items==0 and settings.keep_days==0 and settings.shortcut=='Super+V';assert not settings.drafts_enabled
 assert HotKey._to_pynput_format('Super+V')=='<cmd>+v';assert HotKey._to_keybinder_format('Super+V')=='<Super>v'
 # Large text and count retention, including very old clips. No live clipboard or user history read.
@@ -63,5 +66,48 @@ settingsview=SettingsView(s);settingsview.show();app.processEvents();idx=list(se
 editor=EditorView(s,ClipItem(text='First line\nSecond line'),lambda *_:None,lambda:None);editor.show();app.processEvents()
 editor.find_input.setText('Second');editor.replace_input.setText('Third');editor._replace_all();assert editor.text_editor.toPlainText()=='First line\nThird line'
 cursor=editor.text_editor.textCursor();cursor.setPosition(0);cursor.setPosition(5,cursor.MoveMode.KeepAnchor);editor.text_editor.setTextCursor(cursor);assert editor.btn_copy.text()=='Copy selection';editor._do_copy();assert app.clipboard().text()=='First';editor.grab().save(str(root/'editor.png'))
+# Verify all six real palettes, live updates, persisted preferences, and close-to-tray.
+from clipbar.qt import QLabel
+assert __version__ == '2.1.0' and __author__ == 'Hossein (@hosseinzamaninasab)'
+assert __repository__.endswith('/hosseinzamaninasab/linux-copy-board')
+def luminance(color):
+    c = [int(color[i:i+2],16)/255 for i in (1,3,5)]
+    c = [x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4 for x in c]
+    return sum(a*b for a,b in zip(c,(.2126,.7152,.0722)))
+def contrast(a,b):
+    v=sorted([luminance(a),luminance(b)])
+    return (v[1]+.05)/(v[0]+.05)
+settingsview.nav_list.setCurrentRow(0)
+for key, palette in THEMES.items():
+    _, deep, surface, selection, border, accent, text, muted=palette
+    for fg in (text, muted, accent):
+        assert min(contrast(fg,bg) for bg in (deep,surface,selection)) >= 4.5, (key,fg,selection)
+    settingsview.theme_combo.setCurrentIndex(settingsview.theme_combo.findData(key))
+    app.processEvents()
+    assert settings.theme == key and Settings().theme == key
+    assert panel.container.styleSheet() == render_style(panel.container._lcb_base_style,key)
+    assert editor.text_editor.styleSheet() == render_style(editor.text_editor._lcb_base_style,key)
+    panel.showNormal();app.processEvents()
+    from clipbar.qt import QtCore, QEvent
+    QtCore.QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete);app.processEvents()
+    panel.list_layout.activate();app.processEvents()
+    rows=[panel.list_layout.itemAt(i).widget() for i in range(panel.list_layout.count())]
+    rows=[r for r in rows if r is not None]
+    assert all(a.geometry().bottom() < b.geometry().top() for a,b in zip(rows,rows[1:])), key
+    assert panel.btn_close.geometry().right() <= panel.btn_close.parentWidget().width()
+    panel.grab().save(str(root/f'theme-{key}.png'))
+    settingsview.grab().save(str(root/f'settings-{key}.png'))
+settingsview.nav_list.setCurrentRow(list(settingsview.PANES).index('About'));app.processEvents()
+assert any(__author__ in label.text() for label in settingsview.findChildren(QLabel))
+settingsview.grab().save(str(root/'about.png'))
+# The signal was connected at construction; test with a real callback on a new view.
+close_panel=None
+def hide_board(): close_panel.hide()
+close_panel=ClipView(s,lambda *_:None,lambda *_:None,lambda:None,hide_board)
+close_panel.show();close_panel.btn_close.click();assert not close_panel.isVisible() and not s.paused
+close_panel.show();assert close_panel.isVisible()
+settingsview.theme_combo.setCurrentIndex(settingsview.theme_combo.findData('emerald'));refresh_theme()
+assert panel.container.styleSheet() == panel.container._lcb_base_style
+print('PASS: six live themes, persisted theme, contrast, About identity, and close control.')
 print('PASS: unlimited >4 MB and >2000 clips, age retention, ordered flush, rich search, secret protection, encrypted backup authentication, optional sync status, pagination, minimize/maximize, editing, copy selection, and Qt widgets.')
 print('Preview directory:',root)

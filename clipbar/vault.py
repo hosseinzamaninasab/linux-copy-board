@@ -7,6 +7,7 @@ grace period, like Touch ID on the Mac, and is then forgotten.
 """
 
 from __future__ import annotations
+from clipbar.appearance import apply_style
 import base64
 import json
 import os
@@ -212,7 +213,7 @@ class _PasswordDialog:
 
         self.creating = creating
         self.dialog = d = QDialog(parent)
-        d.setWindowTitle("ClipBar")
+        d.setWindowTitle("Linux Copy Board")
         d.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
         d.setMinimumWidth(360)
 
@@ -221,10 +222,10 @@ class _PasswordDialog:
         layout.setContentsMargins(20, 20, 20, 20)
 
         if creating:
-            text = (f"Choose a ClipBar password to {reason}.\n"
+            text = (f"Choose a Linux Copy Board password to {reason}.\n"
                     "Locked items are encrypted with it. If you forget it, they can't be recovered.")
         else:
-            text = f"Enter your ClipBar password to {reason}."
+            text = f"Enter your Linux Copy Board password to {reason}."
         lbl = QLabel(text)
         lbl.setWordWrap(True)
         layout.addWidget(lbl)
@@ -242,7 +243,7 @@ class _PasswordDialog:
             layout.addWidget(self.confirm)
 
         self.error = QLabel("")
-        self.error.setStyleSheet("color: #ff6b6b;")
+        apply_style(self.error, "color: #ff6b6b;")
         self.error.hide()
         layout.addWidget(self.error)
 

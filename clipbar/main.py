@@ -8,6 +8,7 @@ import socket
 import sys
 import threading
 from pathlib import Path
+from clipbar import __version__
 
 
 def get_socket_path() -> str:
@@ -86,7 +87,7 @@ def main() -> int:
     parser.add_argument("--quit", action="store_true", help="Quit the running clipboard manager after saving")
     parser.add_argument("--toggle", action="store_true", help="Toggle the ClipBar panel")
     parser.add_argument("--settings", action="store_true", help="Open ClipBar settings")
-    parser.add_argument("--version", action="version", version="Linux Copy Board 2.0.0 (Linux)")
+    parser.add_argument("--version", action="version", version=f"Linux Copy Board {__version__} (Linux)")
     args = parser.parse_args()
 
     # Preserve the existing single-instance protocol used by ClipBar migrations.
@@ -119,17 +120,16 @@ def main() -> int:
         os.environ["QT_QPA_PLATFORM"] = "xcb"
 
     app = QApplication(sys.argv)
-    app.setApplicationName("ClipBar")
+    app.setApplicationName("Linux Copy Board")
     app.setApplicationDisplayName("Linux Copy Board")
     app.setQuitOnLastWindowClosed(False)
-    # Inter is the closest open font to Apple's SF Pro; Noto covers Persian, Arabic and emoji.
-    from clipbar.qt import QFont, QFontDatabase
+    # Load bundled Persian font; configure serif Latin and script fallbacks.
+    from clipbar.qt import QFontDatabase
     for path in (Path(__file__).resolve().parent.parent / "resources" / "fonts").glob("*.ttf"):
         QFontDatabase.addApplicationFont(str(path))
-    font = QFont()
-    font.setFamilies(["Vazirmatn", "Open Sans", "Noto Sans", "Noto Sans Arabic", "Noto Color Emoji", "Sans Serif"])
-    font.setPointSizeF(10)
-    app.setFont(font)
+    from clipbar.appearance import configure_font, refresh_theme
+    configure_font(app)
+    refresh_theme()
 
     from clipbar.app import ClipBarApp
     controller = ClipBarApp(app)

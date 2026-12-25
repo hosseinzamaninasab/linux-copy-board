@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0
+- Six persistent color themes, live preview in General settings.
+- Close-to-tray control alongside minimize and maximize.
+- Times New Roman preference with Liberation Serif fallback, Persian font preserved.
+- Correct project name, maintainer and repository in About; original MIT attribution retained.
+
 ## 2.0.0
 - Rename to Linux Copy Board, with English interface and preserved multilingual search.
 - Unlimited text length, configurable unlimited retention and count; progressive loading.

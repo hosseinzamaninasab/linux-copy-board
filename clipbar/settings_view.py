@@ -1,6 +1,8 @@
 """Settings window matching SettingsView.swift."""
 
 from __future__ import annotations
+from clipbar.appearance import apply_style, THEMES, refresh_theme
+from clipbar import __version__, __author__, __repository__
 import os
 import subprocess
 from pathlib import Path
@@ -77,9 +79,9 @@ class SettingsView(QMainWindow):
         self.store = store
         self.settings = Settings.shared()
 
-        self.setWindowTitle("Linux Copy Board | Settings")
+        self.setWindowTitle("Settings")
         self.resize(720, 520)
-        self.setStyleSheet(CLIPBAR_QSS + switch_qss() + "QLabel { color: #e0e9df; }"
+        apply_style(self, CLIPBAR_QSS + switch_qss() + "QLabel { color: #e0e9df; }"
             "QSpinBox, QComboBox { background: #25382e; color: #f4f7ef;"
             " border: 1px solid #4b725b; border-radius: 7px; padding: 4px 8px; min-width: 70px; }"
             "QComboBox QAbstractItemView { background: #1a2821; color: #f4f7ef; selection-background-color: #54a978; }")
@@ -97,7 +99,7 @@ class SettingsView(QMainWindow):
         sidebar = QFrame()
         sidebar.setFixedWidth(200)
         sidebar.setObjectName("SettingsSidebar")
-        sidebar.setStyleSheet(
+        apply_style(sidebar,
             "QFrame#SettingsSidebar { background: #131e1a; border-right: 1px solid #2c493a; }"
         )
         sb_layout = QVBoxLayout(sidebar)
@@ -105,7 +107,7 @@ class SettingsView(QMainWindow):
         sb_layout.setSpacing(4)
 
         self.nav_list = QListWidget()
-        self.nav_list.setStyleSheet(
+        apply_style(self.nav_list,
             "QListWidget { background: transparent; border: none; outline: none; }"
             "QListWidget::item { padding: 8px 12px; border-radius: 8px; color: #d0ddd1; font-size: 13px; font-weight: 500; }"
             "QListWidget::item:hover { background: #25382e; color: #f4f7ef; }"
@@ -123,7 +125,7 @@ class SettingsView(QMainWindow):
         self.content_stack = QStackedLayout()
         content_container = QWidget()
         content_container.setObjectName("SettingsContent")
-        content_container.setStyleSheet("QWidget#SettingsContent { background: #101914; }")
+        apply_style(content_container, "QWidget#SettingsContent { background: #101914; }")
         self.content_stack.setContentsMargins(28, 22, 28, 22)
         content_container.setLayout(self.content_stack)
 
@@ -148,7 +150,7 @@ class SettingsView(QMainWindow):
         layout = QVBoxLayout(w)
         layout.setSpacing(16)
 
-        layout.addWidget(self._pane_header("General", "Startup and the shortcut that opens ClipBar."))
+        layout.addWidget(self._pane_header("General", "Startup, appearance and the shortcut that opens Linux Copy Board."))
 
         # Autostart
         chk_autostart = QCheckBox("Launch at login")
@@ -166,14 +168,25 @@ class SettingsView(QMainWindow):
         chk_focus.toggled.connect(lambda c: setattr(self.settings, "minimize_on_focus_loss", c))
         layout.addWidget(chk_focus)
 
+        # Appearance — live preview and persistent preference.
+        theme_row = QHBoxLayout()
+        theme_row.addWidget(QLabel("Color theme:"))
+        self.theme_combo = QComboBox()
+        for key, palette in THEMES.items():
+            self.theme_combo.addItem(palette[0], key)
+        self.theme_combo.setCurrentIndex(self.theme_combo.findData(self.settings.theme))
+        self.theme_combo.currentIndexChanged.connect(self._change_theme)
+        theme_row.addWidget(self.theme_combo, 1)
+        layout.addLayout(theme_row)
+
         # Shortcut
         s_box = QFrame()
         s_box.setObjectName("s_boxCard")
-        s_box.setStyleSheet("QFrame#s_boxCard { background: #21332a; border-radius: 8px; padding: 12px; }")
+        apply_style(s_box, "QFrame#s_boxCard { background: #21332a; border-radius: 8px; padding: 12px; }")
         sb_layout = QHBoxLayout(s_box)
         sb_layout.addWidget(QLabel("Global shortcut:"))
         shortcut_input = QLineEdit(self.settings.shortcut)
-        shortcut_input.setStyleSheet("background: #2c493a; border-radius: 6px; padding: 4px 8px; color: #f4f7ef;")
+        apply_style(shortcut_input, "background: #2c493a; border-radius: 6px; padding: 4px 8px; color: #f4f7ef;")
         shortcut_input.editingFinished.connect(lambda: setattr(self.settings, "shortcut", shortcut_input.text()))
         sb_layout.addWidget(shortcut_input)
         layout.addWidget(s_box)
@@ -183,6 +196,12 @@ class SettingsView(QMainWindow):
 
         layout.addStretch()
         return w
+
+    def _change_theme(self, index: int):
+        theme = self.theme_combo.itemData(index)
+        if theme in THEMES:
+            self.settings.theme = theme
+            refresh_theme()
 
     def _create_pasting_pane(self) -> QWidget:
         w = QWidget()
@@ -199,16 +218,16 @@ class SettingsView(QMainWindow):
         # Status box
         status_box = QFrame()
         status_box.setObjectName("status_boxCard")
-        status_box.setStyleSheet("QFrame#status_boxCard { background: #21332a; border-radius: 8px; padding: 12px; }")
+        apply_style(status_box, "QFrame#status_boxCard { background: #21332a; border-radius: 8px; padding: 12px; }")
         st_layout = QVBoxLayout(status_box)
         can_paste = Clipboard.can_paste()
         st_title = QLabel("Permission / Paste Utility:" + (" ✓ Detected" if can_paste else " ⚠ Tool missing"))
-        st_title.setStyleSheet(f"font-weight: 600; color: {'#9cdfad' if can_paste else '#e5bf74'};")
+        apply_style(st_title, f"font-weight: 600; color: {'#9cdfad' if can_paste else '#e5bf74'};")
         st_desc = QLabel(
-            "ClipBar simulates Ctrl+V to paste automatically into other apps.\n"
+            "Linux Copy Board simulates Ctrl+V to paste automatically into other apps.\n"
             + ("Ready on this system." if can_paste else "Install xdotool (for X11) or wtype/ydotool (for Wayland) to enable direct pasting.")
         )
-        st_desc.setStyleSheet("color: #b4c3b9; font-size: 12px;")
+        apply_style(st_desc, "color: #b4c3b9; font-size: 12px;")
         st_layout.addWidget(st_title)
         st_layout.addWidget(st_desc)
         layout.addWidget(status_box)
@@ -241,13 +260,13 @@ class SettingsView(QMainWindow):
         layout.addWidget(chk_copy)
 
         hint = QLabel(
-            "💡 Tip: ClipBar watches your default screenshot directory "
+            "💡 Tip: Linux Copy Board watches your default screenshot directory "
             "(~/Pictures/Screenshots) and runs on-device OCR so text in screenshots is searchable.\n"
-            "Linux already copies screenshots to the clipboard, so ClipBar only adds them "
+            "Linux already copies screenshots to the clipboard, so Linux Copy Board only adds them "
             "to your history once — no duplicates."
         )
         hint.setWordWrap(True)
-        hint.setStyleSheet("color: #b4c3b9; font-size: 12px; background: #21332a; border-radius: 8px; padding: 10px;")
+        apply_style(hint, "color: #b4c3b9; font-size: 12px; background: #21332a; border-radius: 8px; padding: 10px;")
         layout.addWidget(hint)
 
         layout.addStretch()
@@ -258,7 +277,7 @@ class SettingsView(QMainWindow):
         layout = QVBoxLayout(w)
         layout.setSpacing(16)
 
-        layout.addWidget(self._pane_header("Drafts", "Never lose a message you typed: ClipBar keeps a copy while you write."))
+        layout.addWidget(self._pane_header("Drafts", "Never lose a message you typed: Linux Copy Board keeps a copy while you write."))
 
         chk_drafts = QCheckBox("Capture typed drafts in other apps")
         chk_drafts.setChecked(self.settings.drafts_enabled)
@@ -270,7 +289,7 @@ class SettingsView(QMainWindow):
             missing = QLabel("Drafts needs Linux Accessibility: sudo apt install python3-gi gir1.2-atspi-2.0 at-spi2-core")
             missing.setWordWrap(True)
             missing.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-            missing.setStyleSheet("color: #d6b367; font-size: 11px;")
+            apply_style(missing, "color: #d6b367; font-size: 11px;")
             layout.addWidget(missing)
 
         # Min length
@@ -314,18 +333,18 @@ class SettingsView(QMainWindow):
 
         # Clear drafts button
         btn_clear_d = QPushButton("Clear Drafts")
-        btn_clear_d.setStyleSheet("background: #3e2027; color: #f89191; border-radius: 6px; padding: 6px 12px; max-width: 140px;")
+        apply_style(btn_clear_d, "background: #3e2027; color: #f89191; border-radius: 6px; padding: 6px 12px; max-width: 140px;")
         btn_clear_d.clicked.connect(self.store.clear_drafts)
         layout.addWidget(btn_clear_d)
 
         desc = QLabel(
-            "ClipBar polls the focused text field once a second via AT-SPI2 accessibility.\n"
+            "Linux Copy Board polls the focused text field once a second via AT-SPI2 accessibility.\n"
             "It never records raw keystrokes, never reads password or search fields, and skips terminals,\n"
             "password managers and any app it can't identify, on X11 and Wayland alike.\n"
             "Drafts stay entirely on this machine."
         )
         desc.setWordWrap(True)
-        desc.setStyleSheet("color: #b4c3b9; font-size: 11px;")
+        apply_style(desc, "color: #b4c3b9; font-size: 11px;")
         layout.addWidget(desc)
 
         layout.addStretch()
@@ -345,7 +364,7 @@ class SettingsView(QMainWindow):
 
         note = QLabel("Local storage only by default. Secret detection is best effort; pause capture for sensitive work.")
         note.setWordWrap(True)
-        note.setStyleSheet("color: #c3d1c5; font-size: 12px; background: #21332a; border-radius: 8px; padding: 10px;")
+        apply_style(note, "color: #c3d1c5; font-size: 12px; background: #21332a; border-radius: 8px; padding: 10px;")
         layout.addWidget(note)
 
         layout.addStretch()
@@ -391,7 +410,7 @@ class SettingsView(QMainWindow):
         layout.addWidget(chk_clean_pinned)
 
         btn_clear_h = QPushButton("Clear History…")
-        btn_clear_h.setStyleSheet("background: #3e2027; color: #f89191; border-radius: 6px; padding: 6px 12px; max-width: 140px;")
+        apply_style(btn_clear_h, "background: #3e2027; color: #f89191; border-radius: 6px; padding: 6px 12px; max-width: 140px;")
         btn_clear_h.clicked.connect(lambda: self.store.clear(including_pinned=False) if QMessageBox.question(self, "Clear history?", "Unpinned clipboard history will be deleted. Saved and pinned clips are retained.") == QMessageBox.StandardButton.Yes else None)
         layout.addWidget(btn_clear_h)
 
@@ -410,8 +429,8 @@ class SettingsView(QMainWindow):
             b=QPushButton(label); b.setProperty("class","StandardButton"); b.clicked.connect(fn); row.addWidget(b)
         layout.addLayout(row)
         warning=QLabel("Pair only trusted devices. Clipboard transfer is controlled by KDE Connect; pausing this board only pauses local history, not KDE Connect. Disable other unneeded KDE Connect plugins. Nothing is paired or shared automatically by this app.")
-        warning.setWordWrap(True); warning.setStyleSheet("color:#e5bf74;font-size:12px;"); layout.addWidget(warning)
-        cap=QLabel("Encrypted portable text archive");cap.setStyleSheet("font-weight:700;color:#eaca84;");layout.addWidget(cap)
+        warning.setWordWrap(True); apply_style(warning, "color:#e5bf74;font-size:12px;"); layout.addWidget(warning)
+        cap=QLabel("Encrypted portable text archive");apply_style(cap, "font-weight:700;color:#eaca84;");layout.addWidget(cap)
         detail=QLabel("Export unlocked, non-secret saved and pinned text to an authenticated encrypted .lcb file. Transfer with LocalSend or a USB drive, then import into another Linux Copy Board. Images, files, locked items and recognized secrets are omitted; the passphrase is never stored.")
         detail.setWordWrap(True);layout.addWidget(detail)
         row2=QHBoxLayout(); export=QPushButton("Export encrypted archive"); export.setProperty("class","StandardButton"); export.clicked.connect(self._export_archive); row2.addWidget(export)
@@ -477,25 +496,30 @@ class SettingsView(QMainWindow):
         layout.addWidget(icon_lbl)
 
         title = QLabel("Linux Copy Board")
-        title.setStyleSheet("font-size: 24px; font-weight: 700; color: #f4f7ef;")
+        apply_style(title, "font-size: 24px; font-weight: 700; color: #f4f7ef;")
         layout.addWidget(title)
 
-        ver = QLabel("Version 2.0.0 · Linux")
-        ver.setStyleSheet("color: #adbaaf; font-size: 13px;")
+        ver = QLabel(f"Version {__version__} · Linux")
+        apply_style(ver, "color: #adbaaf; font-size: 13px;")
         layout.addWidget(ver)
 
         desc = QLabel("Local-first clipboard manager with multilingual search, text tools, and optional device sync.")
+        desc.setWordWrap(True)
         desc.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        desc.setStyleSheet("color: #d0ddd1; font-size: 13px;")
+        apply_style(desc, "color: #d0ddd1; font-size: 13px;")
         layout.addWidget(desc)
 
-        author = QLabel("Based on ClipBar by Sajjad Mohabati · MIT License")
-        author.setStyleSheet("color: #8ba395; font-size: 11px;")
+        author = QLabel(f"Maintainer: {__author__} · MIT License")
+        apply_style(author, "color: #8ba395; font-size: 11px;")
         layout.addWidget(author)
 
-        btn_gh = QPushButton("View upstream ClipBar project")
-        btn_gh.setStyleSheet("background: #345244; color: #f4f7ef; border-radius: 8px; padding: 6px 16px; font-weight: 600;")
-        btn_gh.clicked.connect(lambda: subprocess.Popen(["xdg-open", "https://github.com/SajjadMohabati/clipbar"]))
+        contributor = QLabel("Derived from ClipBar by Sajjad Mohabati (MIT)")
+        contributor.setWordWrap(True)
+        apply_style(contributor, "color: #b4c3b9; font-size: 11px;")
+        layout.addWidget(contributor)
+        btn_gh = QPushButton("View Linux Copy Board on GitHub")
+        apply_style(btn_gh, "background: #345244; color: #f4f7ef; border-radius: 8px; padding: 6px 16px; font-weight: 600;")
+        btn_gh.clicked.connect(lambda: subprocess.Popen(["xdg-open", __repository__]))
         layout.addWidget(btn_gh)
 
         return w
@@ -514,10 +538,10 @@ class SettingsView(QMainWindow):
         text = QVBoxLayout()
         text.setSpacing(2)
         t = QLabel(self.PANE_TITLES.get(title, title))
-        t.setStyleSheet("font-size: 17px; font-weight: 700; color: #f4f7ef;")
+        apply_style(t, "font-size: 17px; font-weight: 700; color: #f4f7ef;")
         s = QLabel(self.PANE_SUBTITLES.get(title, subtitle))
         s.setWordWrap(True)
-        s.setStyleSheet("font-size: 12px; color: #b4c3b9;")
+        apply_style(s, "font-size: 12px; color: #b4c3b9;")
         text.addWidget(t)
         text.addWidget(s)
         row.addLayout(text, 1)

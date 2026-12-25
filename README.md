@@ -1,15 +1,16 @@
 # Linux Copy Board
 
-A local-first clipboard manager for Linux with a dark emerald-and-gold interface, unlimited text history, an editor, multilingual search, and optional cross-device clipboard sharing.
+A local-first clipboard manager for Linux with six selectable color themes, unlimited text history, an editor, multilingual search, and optional cross-device clipboard sharing.
 
-This community edition is a modified derivative of [ClipBar](https://github.com/SajjadMohabati/clipbar) 1.0.1 by Sajjad Mohabati (MIT). It retains compatibility with ClipBar's local data and encrypted vault. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).
+Maintained by [@hosseinzamaninasab](https://github.com/hosseinzamaninasab). This community edition is a modified derivative of [ClipBar](https://github.com/SajjadMohabati/clipbar) 1.0.1 by Sajjad Mohabati (MIT). It retains compatibility with ClipBar's local data and encrypted vault. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ![Linux Copy Board](docs/board.png)
 
 ## Features
 
 - **No application-imposed text-length or history-count cap.** Unlimited retention is a configurable option (0 in Settings → History). Actual memory and disk capacity still matter; the existing 50 MB image safety cap remains. History is progressively rendered in batches rather than loading every widget at once.
-- **Super+V** opens the board globally on supported Linux desktop sessions. Minimize, maximize/restore, click-away minimize, tray icon, and optional start at login. Clipboard capture continues in the background while the board is minimized.
+- **Super+V** opens the board globally on supported Linux desktop sessions. Minimize, maximize/restore, close-to-tray, click-away minimize, tray icon, and optional start at login. Clipboard capture continues in the background while the board is minimized.
+- **Appearance:** Emerald & Gold, Terracotta, Neon Circuit, Amber Orange, Midnight Ocean and Velvet Plum; live theme switching in Settings → General. English uses Times New Roman if installed, otherwise Liberation Serif (open, metrically compatible). Persian uses the bundled Vazirmatn fallback. Proprietary fonts are not redistributed.
 - **Edit and reuse:** double-click/edit or F2, select and copy any part of a clip, find and replace, plain-text editing, pins, saved snippets, text transforms, JSON formatting, URL encoding, Persian normalization and digit conversions.
 - **Multilingual search:** Persian/Arabic letter normalization, half-space and numeric variants, German casefolding, titles and file names. Locked entries are searchable by title only.
 - **Local privacy:** optional draft recovery remains off by default. Best-effort recognition of common secrets, visible pause control, local AES-GCM vault, ordered atomic history saves. Never treat secret detection as foolproof; pause capture for sensitive work.
@@ -43,6 +44,10 @@ If a desktop reserves Super+V or a global shortcut backend is unavailable, assig
 The integration is implemented via the existing KDE Connect local application, not a bespoke network protocol. Pairing and end-to-end remote device tests require your own paired devices; only local status handling is covered by automated tests.
 
 ## Screenshots
+
+![Terracotta theme](docs/terracotta.png) ![Neon Circuit theme](docs/neon.png)
+
+![About](docs/about.png)
 
 ![Editor](docs/editor.png)
 ![Device sync](docs/sync.png)

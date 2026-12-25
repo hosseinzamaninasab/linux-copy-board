@@ -160,7 +160,7 @@ QFrame#PanelContainer {
     border-top: 1px solid #557a61;
 }
 
-/* Zoro Community Edition / opaque frosted-metal finish */
+/* Community Edition / opaque frosted-metal finish */
 QFrame#BoardBrand {
     background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #2a4635,stop:1 #1c3025);
     border: 1px solid #547961;
@@ -173,6 +173,8 @@ QPushButton#CaptureToggle { background: #243f30; color: #b7e4c1; border: 1px sol
 QPushButton#CaptureToggle:hover { background: #385e44; border-color: #eaca84; }
 QPushButton#WindowControl { background:#223b2c; color:#e4d8ad; border:1px solid #42634c; border-radius:8px; padding:2px; min-width:22px; min-height:22px; font-size:15px; font-weight:600; }
 QPushButton#WindowControl:hover { border-color:#eaca84; background:#385e44; }
+QPushButton#CloseControl { background:#223b2c; color:#f4f7ef; border:1px solid #42634c; border-radius:8px; padding:2px; min-width:22px; min-height:22px; font-size:17px; font-weight:600; }
+QPushButton#CloseControl:hover { color:#f89191; background:#482127; border-color:#f89191; }
 QPushButton#CaptureToggle[paused="true"] { background: #42351f; color: #f0cb82; border-color: #94733d; }
 QPushButton.StandardButton { background:#294734; color:#f4f7ef; border:1px solid #56806a; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:600; }
 QPushButton.StandardButton:hover { background:#386044; border-color:#eaca84; }
