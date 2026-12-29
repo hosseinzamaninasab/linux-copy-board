@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Recognize Persian and Arabic-Indic decimal digits in the best-effort payment card filter without crashing on superscript digits.
+
 ## 2.1.1
 - Replace serif English typography with bundled Inter, preserving Vazirmatn for Persian.
 

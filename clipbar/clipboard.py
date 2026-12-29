@@ -80,11 +80,14 @@ class Clipboard:
 
     @classmethod
     def is_card_number(cls, text: str) -> bool:
-        if len(text.encode("utf-8")) > 23:
+        # Card numbers use decimal digits, including Persian and Arabic-Indic
+        # digits. A UTF-8 byte limit misses those scripts, and isdigit() also
+        # accepts characters like superscripts that int() cannot parse.
+        if len(text) > 23:
             return False
-        if not all(c.isdigit() or c in (" ", "-") for c in text):
+        if not all(c.isdecimal() or c in (" ", "-") for c in text):
             return False
-        digits = [int(c) for c in text if c.isdigit()]
+        digits = [int(c) for c in text if c.isdecimal()]
         if not (13 <= len(digits) <= 19):
             return False
         # Luhn check

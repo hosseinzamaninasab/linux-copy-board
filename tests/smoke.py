@@ -43,6 +43,26 @@ s.query='fixture-encrypted';s.refresh();assert not s.visible
 assert TextTransform.PERSIAN_CLEAN.apply('كِيفيت Café')=='کیفیت Café'
 assert TextTransform.LATIN_DIGITS.apply('۱۲٣')=='123';assert TextTransform.PERSIAN_DIGITS.apply('123')=='۱۲۳';assert TextTransform.BULLET_LINES.apply('a\n\nb')=='• a\n• b'
 assert Clipboard.looks_sensitive('gsk_'+'A'*32);assert not Clipboard.looks_sensitive('67-64-1')
+# Payment test number (synthetic fixture only): protect Unicode decimal digits
+# without crashing on superscripts considered digits by str.isdigit().
+card_ascii = '4111 1111 1111 1111'
+card_farsi = card_ascii.translate(str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹'))
+card_arabic = card_ascii.translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
+non_decimal = '1111111111111²'
+card_fixtures = (card_ascii, card_farsi, card_arabic, card_farsi.replace(' ', '-'))
+assert all(Clipboard.looks_sensitive(value) for value in card_fixtures)
+assert not Clipboard.looks_sensitive(non_decimal)
+assert not Clipboard.looks_sensitive(card_farsi[:-1] + '۲')  # invalid checksum
+capture = ClipStore()
+assert settings.skip_sensitive
+for value in card_fixtures:
+    capture.poll_clipboard(text=value, mime_types=['text/plain'])
+assert not capture.items
+capture.poll_clipboard(text=non_decimal, mime_types=['text/plain'])
+assert [item.text for item in capture.items] == [non_decimal]
+assert capture.save(wait=True)
+capture_reloaded = ClipStore(); capture_reloaded.load()
+assert [item.text for item in capture_reloaded.items] == [non_decimal]
 # Export/import authentication and wrong password/tamper rejection.
 data=[{'title':'test','text':'fixture text'}];enc=portable_archive.encrypted_archive(data,'FixtureOnly-2026!');assert b'fixture text' not in enc;assert portable_archive.read_archive(enc,'FixtureOnly-2026!')==data
 for bad,passphrase in [(enc,'WrongFixture-2026!'),(enc[:-1]+bytes([enc[-1]^1]),'FixtureOnly-2026!')]:
