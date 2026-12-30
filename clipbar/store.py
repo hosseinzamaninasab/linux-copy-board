@@ -380,7 +380,7 @@ class ClipStore:
 
     def copy(self, item: ClipItem) -> None:
         try:
-            from clipbar.qt import QApplication, QImage, QUrl
+            from clipbar.qt import QApplication, QImage, QUrl, QtCore
             cb = QApplication.clipboard()
             if item.kind == "image" and item.image:
                 img_path = ImageStore.url(item.image)
@@ -388,7 +388,19 @@ class ClipStore:
                     img = QImage(str(img_path))
                     cb.setImage(img)
             elif item.kind == "files" and item.files:
-                cb.setText("\n".join(item.files))
+                # Preserve actual file clipboard semantics for file managers,
+                # while retaining the plain-path fallback for text editors.
+                urls = [QUrl.fromLocalFile(path) for path in item.files]
+                mime_data = QtCore.QMimeData()
+                mime_data.setUrls(urls)
+                mime_data.setText("\n".join(item.files))
+                # GNOME-family file managers also recognize this explicit copy
+                # format. Never restore a previous cut operation.
+                mime_data.setData(
+                    "x-special/gnome-copied-files",
+                    b"copy\n" + b"\n".join(bytes(url.toEncoded()) for url in urls),
+                )
+                cb.setMimeData(mime_data)
             else:
                 cb.setText(item.text)
         except Exception:

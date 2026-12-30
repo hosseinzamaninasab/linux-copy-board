@@ -63,6 +63,27 @@ assert [item.text for item in capture.items] == [non_decimal]
 assert capture.save(wait=True)
 capture_reloaded = ClipStore(); capture_reloaded.load()
 assert [item.text for item in capture_reloaded.items] == [non_decimal]
+# Re-copy a captured file selection as file URLs, not a string of paths.
+file_dir = root / 'file selection'
+file_dir.mkdir(exist_ok=True)
+file_a = file_dir / 'sample text.txt'
+file_b = file_dir / 'نمونه #2.txt'
+file_a.write_text('fixture A'); file_b.write_text('fixture B')
+selected_files = [str(file_a), str(file_b), str(file_dir)]
+file_store = ClipStore()
+file_store.poll_clipboard(files=selected_files, mime_types=['text/uri-list'])
+assert len(file_store.items) == 1 and file_store.items[0].kind == 'files'
+file_store.copy(file_store.items[0])
+file_mime = app.clipboard().mimeData()
+assert file_mime.hasUrls(), 'Re-copied files lost their clipboard URLs'
+assert [url.toLocalFile() for url in file_mime.urls()] == selected_files
+assert bytes(file_mime.data('x-special/gnome-copied-files')).splitlines() == [b'copy'] + [bytes(url.toEncoded()) for url in file_mime.urls()]
+assert file_mime.text() == '\n'.join(selected_files)
+file_store.poll_clipboard(text=file_mime.text(), files=[url.toLocalFile() for url in file_mime.urls()], mime_types=list(file_mime.formats()))
+assert len(file_store.items) == 1 and file_store.items[0].kind == 'files'
+assert file_store.save(wait=True)
+file_store.copy(ClipItem(text='ordinary fixture text'))
+assert app.clipboard().text() == 'ordinary fixture text' and not app.clipboard().mimeData().hasUrls()
 # Export/import authentication and wrong password/tamper rejection.
 data=[{'title':'test','text':'fixture text'}];enc=portable_archive.encrypted_archive(data,'FixtureOnly-2026!');assert b'fixture text' not in enc;assert portable_archive.read_archive(enc,'FixtureOnly-2026!')==data
 for bad,passphrase in [(enc,'WrongFixture-2026!'),(enc[:-1]+bytes([enc[-1]^1]),'FixtureOnly-2026!')]:

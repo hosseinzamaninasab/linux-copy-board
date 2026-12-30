@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Restore file selections as clipboard file URLs with a plain-path fallback, so re-copying history entries does not lose file-manager semantics.
 - Recognize Persian and Arabic-Indic decimal digits in the best-effort payment card filter without crashing on superscript digits.
 
 ## 2.1.1
